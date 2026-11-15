@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add North American cloud and account-country settings for Canadian and US accounts
+- Show room-discovery error messages instead of `[object Object]`
+
 - Translate settings, Apple Home mode labels, default room names, logs and
   error messages into English
 

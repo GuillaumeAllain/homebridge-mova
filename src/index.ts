@@ -80,9 +80,11 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
       return;
     }
 
-    this.cloud = new MovaCloud(username, password);
-
     try {
+      this.cloud = new MovaCloud(username, password, {
+        region: this.config.region,
+        country: this.config.country,
+      });
       this.log.info('Connecting to the MOVA cloud …');
       await this.cloud.login();
 

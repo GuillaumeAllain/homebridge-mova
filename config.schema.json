@@ -145,6 +145,27 @@
             "rooms"
           ]
         }
+      },
+      "region": {
+        "title": "Cloud region",
+        "type": "string",
+        "default": "eu",
+        "oneOf": [
+          {
+            "title": "Europe",
+            "const": "eu"
+          },
+          {
+            "title": "North America (Canada / United States)",
+            "const": "us"
+          }
+        ]
+      },
+      "country": {
+        "title": "MOVA account country code",
+        "type": "string",
+        "pattern": "^[A-Za-z]{2}$",
+        "description": "Country selected in MOVAhome: CA for Canada, US for United States, DE for Germany."
       }
     },
     "required": [

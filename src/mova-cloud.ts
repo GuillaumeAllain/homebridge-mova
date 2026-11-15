@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { resolveMovaRegion, type MovaCloudOptions } from './mova-region.js';
 import { createCipheriv, createHash } from 'node:crypto';
 
 import {
@@ -14,7 +15,6 @@ import {
 export type { MovaRoom } from './mova-map.js';
 
 const MOVA_CLOUD = {
-  domain: 'eu.iot.mova-tech.com:13267',
   tenantId: '000002',
   authorization: 'Basic bW92YV9hcHA6VjdLb0NoTFc4dkhBQ3FHYg==',
   meta: 'cv=i_829',
@@ -189,11 +189,14 @@ export class MovaCloud {
   private sessionRefreshAt = 0;
   private loginInFlight?: Promise<void>;
   private readonly rlcHeader: string;
+  private readonly regionSettings: ReturnType<typeof resolveMovaRegion>;
 
   constructor(
     private readonly username: string,
     private readonly password: string,
+    options: MovaCloudOptions = {},
   ) {
+    this.regionSettings = resolveMovaRegion(options);
     this.rlcHeader = this.computeRlc();
   }
 
@@ -204,7 +207,11 @@ export class MovaCloud {
       null,
     );
 
-    let encrypted = cipher.update('eu|en|DE', 'utf8', 'hex');
+    let encrypted = cipher.update(
+      `${this.regionSettings.region}|${this.regionSettings.language}|${this.regionSettings.country}`,
+      'utf8',
+      'hex',
+    );
     encrypted += cipher.final('hex');
 
     return encrypted;
@@ -216,7 +223,7 @@ export class MovaCloud {
       'dreame-meta': MOVA_CLOUD.meta,
       'dreame-rlc': this.rlcHeader,
       'tenant-id': MOVA_CLOUD.tenantId,
-      host: MOVA_CLOUD.domain,
+      host: this.regionSettings.domain,
       authorization: MOVA_CLOUD.authorization,
       'content-type': 'application/json',
       ...(this.session.access_token
@@ -226,7 +233,7 @@ export class MovaCloud {
   }
 
   private getCommandEndpoint(): string {
-    return `https://${MOVA_CLOUD.domain}/dreame-iot-com-${
+    return `https://${this.regionSettings.domain}/dreame-iot-com-${
       MOVA_CLOUD.iotComPrefix
     }/device/sendCommand`;
   }
@@ -252,12 +259,12 @@ export class MovaCloud {
       type: 'account',
       username: this.username,
       password: passwordHash,
-      country: 'DE',
-      lang: 'de',
+      country: this.regionSettings.country,
+      lang: this.regionSettings.language,
     });
 
     const response = await axios.post<MovaSession>(
-      `https://${MOVA_CLOUD.domain}/dreame-auth/oauth/token`,
+      `https://${this.regionSettings.domain}/dreame-auth/oauth/token`,
       formData,
       {
         headers: {
@@ -363,12 +370,12 @@ export class MovaCloud {
   async getDevices(): Promise<MovaDevice[]> {
     const response =
       await this.postAuthenticated<MovaDeviceListResponse>(
-        `https://${MOVA_CLOUD.domain}/dreame-user-iot/iotuserbind/device/listV2`,
+        `https://${this.regionSettings.domain}/dreame-user-iot/iotuserbind/device/listV2`,
         {
           sharedStatus: 1,
           current: 1,
           size: 100,
-          lang: 'de',
+          lang: this.regionSettings.language,
           timestamp: Date.now(),
         },
       );
@@ -554,12 +561,12 @@ export class MovaCloud {
 
     const downloadUrl =
       await this.postAuthenticated<MovaDownloadUrlResponse>(
-        `https://${MOVA_CLOUD.domain}/dreame-user-iot/iotfile/getDownloadUrl`,
+        `https://${this.regionSettings.domain}/dreame-user-iot/iotfile/getDownloadUrl`,
         {
           did: device.did,
           model: device.model,
           filename: mapDescriptor.object_name,
-          region: 'eu',
+          region: this.regionSettings.region,
         },
       );
 
@@ -686,12 +693,12 @@ export class MovaCloud {
 
     const downloadUrl =
       await this.postAuthenticated<MovaDownloadUrlResponse>(
-        `https://${MOVA_CLOUD.domain}/dreame-user-iot/iotfile/getDownloadUrl`,
+        `https://${this.regionSettings.domain}/dreame-user-iot/iotfile/getDownloadUrl`,
         {
           did: device.did,
           model: device.model,
           filename: mapObjectName,
-          region: 'eu',
+          region: this.regionSettings.region,
         },
       );
 

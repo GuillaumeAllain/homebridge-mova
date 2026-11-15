@@ -71,6 +71,18 @@
     <label class="form-label" for="mova-password">MOVA password</label>
     <input class="form-control" id="mova-password" type="password" autocomplete="current-password">
   </div>
+  <div class="mb-3">
+    <label class="form-label" for="mova-region">Cloud region</label>
+    <select class="form-select" id="mova-region">
+      <option value="eu">Europe</option>
+      <option value="us">North America (Canada / United States)</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="mova-country">MOVA account country code</label>
+    <input class="form-control" id="mova-country" type="text" maxlength="2" placeholder="CA">
+    <div class="mova-muted">Use the country selected in MOVAhome: CA for Canada, US for United States, DE for Germany.</div>
+  </div>
   <button class="btn btn-primary" id="discover-rooms" type="button">
     Load rooms from the MOVA app
   </button>
@@ -109,6 +121,8 @@
       name: document.getElementById('mova-name'),
       username: document.getElementById('mova-username'),
       password: document.getElementById('mova-password'),
+      region: document.getElementById('mova-region'),
+      country: document.getElementById('mova-country'),
       discover: document.getElementById('discover-rooms'),
       roomStatus: document.getElementById('room-status'),
       addPreset: document.getElementById('add-preset'),
@@ -133,6 +147,8 @@
       state.config.name = elements.name.value.trim() || 'MOVA';
       state.config.username = elements.username.value.trim();
       state.config.password = elements.password.value;
+      state.config.region = elements.region.value;
+      state.config.country = elements.country.value.trim().toUpperCase();
       state.config.roomCatalog = state.roomCatalog;
       state.config.presets = state.presets;
       state.config.platform = 'MovaVacuum';
@@ -238,6 +254,8 @@
     elements.name.addEventListener('input', updateConfig);
     elements.username.addEventListener('input', updateConfig);
     elements.password.addEventListener('input', updateConfig);
+    elements.region.addEventListener('change', updateConfig);
+    elements.country.addEventListener('input', updateConfig);
 
     elements.discover.addEventListener('click', async () => {
       elements.discover.disabled = true;
@@ -247,6 +265,8 @@
         const result = await homebridge.request('/discover-rooms', {
           username: elements.username.value.trim(),
           password: elements.password.value,
+          region: elements.region.value,
+          country: elements.country.value.trim().toUpperCase(),
         });
 
         state.roomCatalog = Array.isArray(result.rooms)
@@ -260,9 +280,11 @@
           'MOVA',
         );
       } catch (error) {
-        const message = error instanceof Error
+        const message = typeof error?.message === 'string' && error.message.trim()
           ? error.message
-          : String(error);
+          : typeof error === 'string' && error.trim()
+            ? error
+            : 'Could not load MOVA rooms. Check the Homebridge logs for details.';
         elements.roomStatus.textContent = message;
         homebridge.toast.error(message, 'MOVA');
       } finally {
@@ -273,7 +295,7 @@
     elements.addPreset.addEventListener('click', async () => {
       if (state.roomCatalog.length === 0) {
         homebridge.toast.error(
-          'Bitte zuerst die Load rooms from the MOVA app.',
+          'Please load rooms from the MOVA app first.',
           'MOVA',
         );
         return;
@@ -381,6 +403,8 @@
       elements.name.value = state.config.name || 'MOVA';
       elements.username.value = state.config.username || '';
       elements.password.value = state.config.password || '';
+      elements.region.value = state.config.region || 'eu';
+      elements.country.value = state.config.country || (elements.region.value === 'us' ? 'US' : 'DE');
       elements.roomStatus.textContent = state.roomCatalog.length > 0
         ? `${state.roomCatalog.length} saved rooms available.`
         : 'No rooms loaded yet.';

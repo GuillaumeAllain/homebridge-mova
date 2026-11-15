@@ -33,13 +33,16 @@ class MovaUiServer extends HomebridgePluginUiServer {
 
     if (!username || !password) {
       throw new RequestError(
-        'Bitte zuerst MOVA email address und Passwort eingeben.',
+        'Please enter your MOVA email address and password first.',
         { status: 400 },
       );
     }
 
     try {
-      const cloud = new MovaCloud(username, password);
+      const cloud = new MovaCloud(username, password, {
+        region: payload?.region,
+        country: payload?.country,
+      });
       await cloud.login();
 
       const devices = await cloud.getDevices();

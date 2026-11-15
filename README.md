@@ -52,7 +52,13 @@ Use the Homebridge plugin settings and enter:
 
 - **Name:** the name of the integration in Homebridge
 - **MOVA email address:** the address used by the MOVAhome app
+- **Cloud region:** select North America for a Canadian or US account, or Europe
+- **MOVA account country code:** use the country selected in MOVAhome (`CA` for Canada)
 - **MOVA password:** the password for the MOVAhome account
+
+For Canada, set `"region": "us"` and `"country": "CA"`. Accounts without region
+settings retain the Europe/Germany defaults. The same settings apply to room
+discovery and the running vacuum.
 
 Equivalent configuration:
 
