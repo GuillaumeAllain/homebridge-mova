@@ -12,8 +12,13 @@ a native Matter robotic vacuum cleaner.
 ## Supported devices
 
 The plugin has been developed and tested with the **MOVA E40 Ultra** using the
-device models `mova.vacuum.r9504a` and `mova.vacuum.r5732a`. Other MOVA models
-are not currently supported.
+device models `mova.vacuum.r9504a` and `mova.vacuum.r5732a`.
+
+The **MOVA P10 Pro Ultra** (`mova.vacuum.r2491a`) is also supported, based on
+[community verification](https://github.com/Gh0str1s3n/homebridge-mova/issues/7)
+of status, battery, start/pause/resume, docking, vacuum, mop, combined cleaning,
+and single-room and multi-room selection. Other MOVA models are not currently
+supported.
 
 ## Features
 

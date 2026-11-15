@@ -8,6 +8,7 @@ import { MovaCloud } from '../dist/mova-cloud.js';
 const SUPPORTED_MODELS = new Set([
   'mova.vacuum.r9504a',
   'mova.vacuum.r5732a',
+  'mova.vacuum.r2491a',
 ]);
 
 class MovaUiServer extends HomebridgePluginUiServer {
@@ -47,7 +48,7 @@ class MovaUiServer extends HomebridgePluginUiServer {
 
       if (!device) {
         throw new Error(
-          'Im MOVA-Konto wurde kein unterstützter E40 Ultra gefunden.',
+          'Im MOVA-Konto wurde kein unterstützter MOVA-Saugroboter gefunden.',
         );
       }
 
@@ -59,7 +60,9 @@ class MovaUiServer extends HomebridgePluginUiServer {
           model: device.model,
           name: device.customName?.trim()
             || device.deviceInfo?.displayName?.trim()
-            || 'MOVA E40 Ultra',
+            || (device.model === 'mova.vacuum.r2491a'
+              ? 'MOVA P10 Pro Ultra'
+              : 'MOVA E40 Ultra'),
         },
         rooms: rooms.map(room => ({
           id: room.id,

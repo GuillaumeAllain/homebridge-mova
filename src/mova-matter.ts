@@ -263,7 +263,9 @@ export async function registerMovaMatterVacuum(
   const displayName =
     device.customName?.trim()
     || device.deviceInfo?.displayName?.trim()
-    || 'MOVA E40 Ultra';
+    || (device.model === 'mova.vacuum.r2491a'
+      ? 'MOVA P10 Pro Ultra'
+      : 'MOVA E40 Ultra');
 
   const operationalState = getOperationalState(device);
   const battery = getBatteryLevel(device);

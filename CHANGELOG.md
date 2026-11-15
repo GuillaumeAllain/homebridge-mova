@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Support MOVA P10 Pro Ultra (`mova.vacuum.r2491a`) in device discovery and
+  room discovery, based on community verification in issue #7
+- Use the correct P10 Pro Ultra fallback name in the configuration interface
+
 ## 1.1.0-alpha.1 - 2026-08-24
 
 - Declare both HAP and Matter support so Homebridge enables HAP by default for
