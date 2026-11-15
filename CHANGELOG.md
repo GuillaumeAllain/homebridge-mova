@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Translate settings, Apple Home mode labels, default room names, logs and
+  error messages into English
+
 - Support MOVA P10 Pro Ultra (`mova.vacuum.r2491a`) in device discovery and
   room discovery, based on community verification in issue #7
 - Use the correct P10 Pro Ultra fallback name in the configuration interface

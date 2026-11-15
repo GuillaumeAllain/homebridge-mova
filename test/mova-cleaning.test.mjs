@@ -46,7 +46,7 @@ test('erstellt einen gemischten automatischen Raumplan', () => {
   ]);
   assert.equal(
     plan.description,
-    'Küche: Saugen und Wischen, Büro: Saugen',
+    'Küche: Vacuum and mop, Büro: Vacuum',
   );
 });
 
@@ -61,7 +61,7 @@ test('verhindert Automatik ohne sicheren Raum-Modus', () => {
         },
       },
     ], [1]),
-    /fehlen sichere individuelle Raumeinstellungen/u,
+    /missing reliable individual room settings/u,
   );
 });
 

@@ -3,34 +3,34 @@
   "pluginType": "platform",
   "singular": true,
   "customUi": true,
-  "headerDisplay": "MOVA E40 Ultra oder P10 Pro Ultra mit Homebridge und Apple Home verbinden.",
-  "footerDisplay": "Die Zugangsdaten werden ausschließlich für die Anmeldung an der MOVA-Cloud verwendet. Gib dein Passwort niemals in Protokollen oder Supportanfragen weiter.",
+  "headerDisplay": "Connect MOVA E40 Ultra or P10 Pro Ultra to Homebridge and Apple Home.",
+  "footerDisplay": "Credentials are used only to sign in to the MOVA cloud. Never share your password in logs or support requests.",
   "schema": {
     "type": "object",
     "properties": {
       "name": {
-        "title": "Plugin-Name",
+        "title": "Plugin name",
         "type": "string",
         "default": "MOVA",
-        "description": "Name der MOVA-Integration in Homebridge."
+        "description": "Name of the MOVA integration in Homebridge."
       },
       "username": {
-        "title": "MOVA-E-Mail-Adresse",
+        "title": "MOVA email address",
         "type": "string",
         "format": "email",
-        "placeholder": "name@beispiel.de",
-        "description": "E-Mail-Adresse, mit der du dich in der MOVAhome-App anmeldest."
+        "placeholder": "name@example.com",
+        "description": "Email address used to sign in to the MOVAhome app."
       },
       "password": {
-        "title": "MOVA-Passwort",
+        "title": "MOVA password",
         "type": "string",
-        "description": "Passwort deines MOVAhome-Kontos.",
+        "description": "Password for your MOVAhome account.",
         "x-schema-form": {
           "type": "password"
         }
       },
       "roomCatalog": {
-        "title": "Erkannte MOVA-Räume",
+        "title": "Discovered MOVA rooms",
         "type": "array",
         "default": [],
         "items": {
@@ -56,7 +56,7 @@
         }
       },
       "presets": {
-        "title": "Reinigungspresets",
+        "title": "Cleaning presets",
         "type": "array",
         "default": [],
         "items": {
@@ -73,23 +73,23 @@
             "mode": {
               "oneOf": [
                 {
-                  "title": "Individuelle MOVA-Raumeinstellungen",
+                  "title": "Individual MOVA room settings",
                   "const": "automatic"
                 },
                 {
-                  "title": "Saugen",
+                  "title": "Vacuum",
                   "const": 0
                 },
                 {
-                  "title": "Wischen",
+                  "title": "Mop",
                   "const": 1
                 },
                 {
-                  "title": "Saugen und Wischen",
+                  "title": "Vacuum and mop",
                   "const": 2
                 },
                 {
-                  "title": "Wischen nach dem Saugen",
+                  "title": "Mop after vacuuming",
                   "const": 3
                 }
               ]

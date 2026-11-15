@@ -31,7 +31,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
     private readonly config: PlatformConfig,
     private readonly api: API,
   ) {
-    this.log.info('MOVA-Plugin wird gestartet');
+    this.log.info('Starting MOVA plugin');
     this.cloudReady = this.connectToCloud();
 
     this.api.on('didFinishLaunching', () => {
@@ -46,7 +46,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
     }
 
     this.log.debug(
-      `Veraltetes HAP-Zubehör wird entfernt: ${accessory.displayName}.`,
+      `Removing obsolete HAP accessory: ${accessory.displayName}.`,
     );
 
     this.api.unregisterPlatformAccessories(
@@ -75,7 +75,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
     if (!username || !password) {
       this.log.warn(
-        'MOVA-Login übersprungen: E-Mail-Adresse oder Passwort fehlt.',
+        'MOVA login skipped: email address or password missing.',
       );
       return;
     }
@@ -83,12 +83,12 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
     this.cloud = new MovaCloud(username, password);
 
     try {
-      this.log.info('Verbindung zur MOVA-Cloud wird hergestellt …');
+      this.log.info('Connecting to the MOVA cloud …');
       await this.cloud.login();
 
       if (this.cloud.isAuthenticated()) {
         this.log.info(
-          'Verbindung zur MOVA-Cloud wurde erfolgreich hergestellt.',
+          'Connected to the MOVA cloud.',
         );
       }
 
@@ -96,13 +96,13 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
       if (devices.length === 0) {
         this.log.warn(
-          'Im MOVA-Konto wurden keine Geräte gefunden.',
+          'No devices found in the MOVA account.',
         );
         return;
       }
 
       this.log.info(
-        `${devices.length} MOVA-Gerät(e) im Konto gefunden.`,
+        `${devices.length} MOVA device(s) found in the account.`,
       );
 
       const selectedDevice = devices.find(
@@ -114,7 +114,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
       if (!selectedDevice) {
         this.log.warn(
-          'Kein unterstützter MOVA-Saugroboter im Konto gefunden.',
+          'No supported MOVA vacuum found in the account.',
         );
         return;
       }
@@ -129,17 +129,17 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
           : 'MOVA E40 Ultra');
 
       this.log.info(
-        `MOVA-Saugroboter ausgewählt: ${selectedName}.`,
+        `MOVA vacuum selected: ${selectedName}.`,
       );
 
       for (const device of devices) {
         const name =
           device.customName?.trim()
           || device.deviceInfo?.displayName?.trim()
-          || 'Unbenanntes Gerät';
+          || 'Unnamed device';
 
         this.log.info(
-          `MOVA-Gerät gefunden: ${name} – Modell ${device.model}`,
+          `MOVA device found: ${name} – model ${device.model}`,
         );
       }
     } catch (error: unknown) {
@@ -148,14 +148,14 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
           ? error.message
           : String(error);
 
-      this.log.error(`MOVA-Cloud-Fehler: ${message}`);
+      this.log.error(`MOVA cloud error: ${message}`);
     }
   }
 
   private async publishMatterVacuum(): Promise<void> {
     if (!this.cloud || !this.selectedDevice) {
       this.log.warn(
-        'Matter-Saugroboter kann ohne MOVA-Verbindung nicht veröffentlicht werden.',
+        'Cannot publish the Matter vacuum without a MOVA connection.',
       );
       return;
     }
@@ -174,7 +174,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
           : String(error);
 
       this.log.error(
-        `Matter-Saugroboter konnte nicht veröffentlicht werden: ${message}`,
+        `Could not publish the Matter vacuum: ${message}`,
       );
     }
   }
@@ -198,7 +198,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
     if (!this.cloud || !this.selectedDevice) {
       this.log.warn(
-        'Reinigungspresets können ohne MOVA-Verbindung nicht bereitgestellt werden.',
+        'Cannot publish cleaning presets without a MOVA connection.',
       );
       return;
     }
@@ -217,7 +217,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
         : String(error);
 
       this.log.warn(
-        `Preset-Räume konnten beim Start nicht geprüft werden: ${message}`,
+        `Could not check preset rooms at startup: ${message}`,
       );
     }
 
@@ -232,7 +232,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
       if (missingRoomNames.length > 0) {
         this.log.warn(
-          `Preset „${preset.name}“ enthält nicht mehr vorhandene Räume: ${
+          `Preset „${preset.name}“ contains rooms that no longer exist: ${
             missingRoomNames.join(', ')
           }.`,
         );
@@ -326,7 +326,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
     }
 
     this.log.info(
-      `${configuredPresets.length} MOVA-Reinigungspreset(s) für Apple Home bereitgestellt.`,
+      `${configuredPresets.length} MOVA cleaning preset(s) published for Apple Home.`,
     );
 
     const bridgeConfiguration = this.config._bridge;
@@ -341,7 +341,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
       && bridgeConfiguration.hap.enabled === false
     ) {
       this.log.warn(
-        'Die Preset-Taster benötigen HAP. Aktiviere HAP für die MOVA-Child-Bridge und kopple deren HomeKit-Code zusätzlich zum Matter-Saugroboter.',
+        'Preset buttons require HAP. Enable HAP for the MOVA child bridge and pair its HomeKit code in addition to the Matter vacuum.',
       );
     }
   }
@@ -351,13 +351,13 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
   ): Promise<void> {
     if (!this.cloud || !this.selectedDevice) {
       throw new Error(
-        'Das Reinigungspreset kann ohne MOVA-Verbindung nicht gestartet werden.',
+        'Cannot start the cleaning preset without a MOVA connection.',
       );
     }
 
     if (this.presetCommandRunning) {
       throw new Error(
-        'Ein anderes MOVA-Reinigungspreset wird bereits gestartet.',
+        'Another MOVA cleaning preset is already starting.',
       );
     }
 
@@ -369,7 +369,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
 
     try {
       this.log.info(
-        `Preset-Befehl: „${preset.name}“ (${roomNames}; ${
+        `Preset command: „${preset.name}“ (${roomNames}; ${
           getPresetModeLabel(preset.mode)
         }) …`,
       );
@@ -405,7 +405,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
       );
 
       this.log.info(
-        `Preset-Befehl erfolgreich: „${preset.name}“.`,
+        `Preset command succeeded: „${preset.name}“.`,
       );
     } catch (error: unknown) {
       const message = error instanceof Error
@@ -413,7 +413,7 @@ class MovaVacuumPlatform implements DynamicPlatformPlugin {
         : String(error);
 
       this.log.error(
-        `Preset-Befehl fehlgeschlagen: „${preset.name}“ – ${message}`,
+        `Preset command failed: „${preset.name}“ – ${message}`,
       );
       throw error;
     } finally {

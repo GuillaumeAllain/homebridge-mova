@@ -124,7 +124,7 @@ export function parseMovaCleaningPresets(
 
       return [{
         roomId,
-        roomName: roomName || `Raum ${roomId}`,
+        roomName: roomName || `Room ${roomId}`,
         cleaningTimes,
         suctionLevel,
         waterVolume,
@@ -160,20 +160,20 @@ export function createPresetRoomCleaningSelections(
 
 export function getPresetModeLabel(mode: MovaPresetMode): string {
   if (mode === 'automatic') {
-    return 'MOVA-Raumeinstellungen';
+    return 'MOVA room settings';
   }
 
   if (mode === 0) {
-    return 'Saugen';
+    return 'Vacuum';
   }
 
   if (mode === 1) {
-    return 'Wischen';
+    return 'Mop';
   }
 
   if (mode === 2) {
-    return 'Saugen und Wischen';
+    return 'Vacuum and mop';
   }
 
-  return 'Wischen nach dem Saugen';
+  return 'Mop after vacuuming';
 }

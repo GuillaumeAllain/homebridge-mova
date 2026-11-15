@@ -33,7 +33,7 @@ class MovaUiServer extends HomebridgePluginUiServer {
 
     if (!username || !password) {
       throw new RequestError(
-        'Bitte zuerst MOVA-E-Mail-Adresse und Passwort eingeben.',
+        'Bitte zuerst MOVA email address und Passwort eingeben.',
         { status: 400 },
       );
     }
@@ -48,7 +48,7 @@ class MovaUiServer extends HomebridgePluginUiServer {
 
       if (!device) {
         throw new Error(
-          'Im MOVA-Konto wurde kein unterstützter MOVA-Saugroboter gefunden.',
+          'No supported MOVA vacuum found in the account.',
         );
       }
 
@@ -76,7 +76,7 @@ class MovaUiServer extends HomebridgePluginUiServer {
         : String(error);
 
       throw new RequestError(
-        `MOVA-Räume konnten nicht geladen werden: ${message}`,
+        `Could not load MOVA rooms: ${message}`,
         { status: 400 },
       );
     }

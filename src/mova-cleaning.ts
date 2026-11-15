@@ -16,22 +16,22 @@ export interface MovaRoomCleaningPlan {
 
 function getRoomCleaningModeLabel(mode: number): string {
   if (mode === 0) {
-    return 'Saugen';
+    return 'Vacuum';
   }
 
   if (mode === 1) {
-    return 'Wischen';
+    return 'Mop';
   }
 
   if (mode === 2) {
-    return 'Saugen und Wischen';
+    return 'Vacuum and mop';
   }
 
   if (mode === 3) {
-    return 'Wischen nach dem Saugen';
+    return 'Mop after vacuuming';
   }
 
-  return `Modus ${mode}`;
+  return `Mode ${mode}`;
 }
 
 export function createCustomizedRoomCleaningPlan(
@@ -44,7 +44,7 @@ export function createCustomizedRoomCleaningPlan(
 
   if (uniqueRoomIds.length === 0) {
     throw new Error(
-      'Für die automatische Raumreinigung wurde kein gültiger Raum ausgewählt.',
+      'No valid room selected for automatic room cleaning.',
     );
   }
 
@@ -53,7 +53,7 @@ export function createCustomizedRoomCleaningPlan(
 
     if (!room) {
       throw new Error(
-        `Raum ${roomId} ist in der aktuellen MOVA-Karte nicht mehr vorhanden.`,
+        `Room ${roomId} no longer exists in the current MOVA map.`,
       );
     }
 
@@ -66,9 +66,9 @@ export function createCustomizedRoomCleaningPlan(
 
   if (roomsWithoutSettings.length > 0) {
     throw new Error(
-      `Für ${roomsWithoutSettings.join(', ')} fehlen sichere individuelle `
-      + 'Raumeinstellungen. Bitte den Reinigungsmodus dieser Räume in der '
-      + 'MOVA-App festlegen und den Start erneut versuchen.',
+      `Rooms ${roomsWithoutSettings.join(', ')} are missing reliable individual `
+      + 'room settings. Set the cleaning mode for these rooms in the '
+      + 'MOVA app and try starting again.',
     );
   }
 
@@ -108,7 +108,7 @@ export function createStandardRoomCleaningSelections(
 
   if (uniqueRoomIds.length === 0) {
     throw new Error(
-      'Für die Raumreinigung wurde kein gültiger Raum ausgewählt.',
+      'No valid room selected for room cleaning.',
     );
   }
 

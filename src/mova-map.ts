@@ -18,21 +18,21 @@ export interface MovaRoomCleaningSettings {
 }
 
 const ROOM_TYPE_NAMES: Readonly<Record<number, string>> = {
-  1: 'Wohnzimmer',
-  2: 'Schlafzimmer',
-  3: 'Arbeitszimmer',
-  4: 'Küche',
-  5: 'Esszimmer',
-  6: 'Badezimmer',
-  7: 'Balkon',
-  8: 'Flur',
-  9: 'Hauswirtschaftsraum',
-  10: 'Ankleidezimmer',
-  11: 'Besprechungsraum',
-  12: 'Büro',
-  13: 'Fitnessbereich',
-  14: 'Freizeitbereich',
-  15: 'Schlafzimmer',
+  1: 'Living room',
+  2: 'Bedroom',
+  3: 'Study',
+  4: 'Kitchen',
+  5: 'Dining room',
+  6: 'Bathroom',
+  7: 'Balcony',
+  8: 'Hallway',
+  9: 'Utility room',
+  10: 'Dressing room',
+  11: 'Meeting room',
+  12: 'Office',
+  13: 'Gym',
+  14: 'Recreation room',
+  15: 'Bedroom',
 };
 
 interface SegmentInformation {
@@ -74,7 +74,7 @@ function getRoomName(
     type === null ? undefined : ROOM_TYPE_NAMES[type];
 
   if (!predefinedName) {
-    return `Raum ${roomId}`;
+    return `Room ${roomId}`;
   }
 
   return index !== null && index > 0
@@ -159,7 +159,7 @@ export function decodeMovaRooms(
 ): MovaRoom[] {
   if (!encodedMap || encodedMap.includes(',')) {
     throw new Error(
-      'Das Format der gespeicherten MOVA-Karte wird nicht unterstützt.',
+      'The saved MOVA map format is not supported.',
     );
   }
 
@@ -170,7 +170,7 @@ export function decodeMovaRooms(
   const map = inflateSync(compressed);
 
   if (map.length < 27) {
-    throw new Error('Die MOVA-Karte ist unvollständig.');
+    throw new Error('The MOVA map is incomplete.');
   }
 
   const mapId = map.readInt16LE(0);
@@ -187,7 +187,7 @@ export function decodeMovaRooms(
     || map.length < metadataOffset
   ) {
     throw new Error(
-      'Die MOVA-Karte enthält kein vollständiges Raumabbild.',
+      'The MOVA map does not contain a complete room map.',
     );
   }
 

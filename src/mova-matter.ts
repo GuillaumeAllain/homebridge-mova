@@ -214,26 +214,26 @@ function getCleaningModeLabel(
   mode: number | undefined,
 ): string {
   if (mode === 0) {
-    return 'Saugen';
+    return 'Vacuum';
   }
 
   if (mode === 1) {
-    return 'Wischen';
+    return 'Mop';
   }
 
   if (mode === 2) {
-    return 'Saugen und Wischen';
+    return 'Vacuum and mop';
   }
 
   if (mode === 3) {
-    return 'Wischen nach dem Saugen';
+    return 'Mop after vacuuming';
   }
 
   if (mode === 4) {
-    return 'Raumreinigung anpassen';
+    return 'Customize room cleaning';
   }
 
-  return 'Unbekannt';
+  return 'Unknown';
 }
 
 function getBatteryLevel(device: MovaDevice): number {
@@ -255,7 +255,7 @@ export async function registerMovaMatterVacuum(
 
   if (!matter || !api.isMatterEnabled()) {
     log.warn(
-      'Matter ist nicht aktiviert. Der native Saugroboter wird übersprungen.',
+      'Matter is not enabled. Skipping the native vacuum.',
     );
     return undefined;
   }
@@ -278,7 +278,7 @@ export async function registerMovaMatterVacuum(
   try {
     rooms = await cloud.getRooms(device);
     log.info(
-      `${rooms.length} MOVA-Räume für Apple Home geladen: ${
+      `${rooms.length} MOVA rooms loaded for Apple Home: ${
         rooms.map(room => room.name).join(', ')
       }.`,
     );
@@ -288,7 +288,7 @@ export async function registerMovaMatterVacuum(
       : String(error);
 
     log.warn(
-      `MOVA-Räume konnten nicht geladen werden: ${message}`,
+      `Could not load MOVA rooms: ${message}`,
     );
   }
 
@@ -442,25 +442,25 @@ export async function registerMovaMatterVacuum(
         lastStatusSignature = statusSignature;
 
         log.info(
-          `MOVA-Live-Status: Zustand=${
-            liveStatus.state ?? 'unbekannt'
+          `MOVA-Live-Status: State=${
+            liveStatus.state ?? 'unknown'
           }, Status=${
-            liveStatus.status ?? 'unbekannt'
-          }, Aufgabe=${
-            liveStatus.taskStatus ?? 'unbekannt'
-          }, Laden=${
-            liveStatus.chargingStatus ?? 'unbekannt'
-          }, Akku=${
-            liveStatus.battery ?? 'unbekannt'
-          } %, Modus-Rohwert=${
-            liveStatus.cleaningModeRaw ?? 'unbekannt'
-          }, Raumanpassung=${
+            liveStatus.status ?? 'unknown'
+          }, Task=${
+            liveStatus.taskStatus ?? 'unknown'
+          }, Charging=${
+            liveStatus.chargingStatus ?? 'unknown'
+          }, Battery=${
+            liveStatus.battery ?? 'unknown'
+          } %, Raw mode=${
+            liveStatus.cleaningModeRaw ?? 'unknown'
+          }, Customized cleaning=${
             liveStatus.customizedCleaning === 1
-              ? 'aktiv'
+              ? 'active'
               : liveStatus.customizedCleaning === 0
-                ? 'inaktiv'
-                : 'unbekannt'
-          }, Modus=${
+                ? 'inactive'
+                : 'unknown'
+          }, Mode=${
             getCleaningModeLabel(reportedCleaningMode)
           }.`,
         );
@@ -474,7 +474,7 @@ export async function registerMovaMatterVacuum(
           : String(error);
 
         log.warn(
-          `MOVA-Live-Status konnte nicht gelesen werden: ${message}`,
+          `Could not read MOVA live status: ${message}`,
         );
         statusErrorWasLogged = true;
       }
@@ -504,16 +504,16 @@ export async function registerMovaMatterVacuum(
     command: () => Promise<void>,
   ): Promise<void> => {
     try {
-      log.info(`Matter-Befehl: ${description} …`);
+      log.info(`Matter command: ${description} …`);
       await command();
-      log.info(`Matter-Befehl erfolgreich: ${description}.`);
+      log.info(`Matter command succeeded: ${description}.`);
       scheduleLiveStatusUpdate();
     } catch (error: unknown) {
       const message = error instanceof Error
         ? error.message
         : String(error);
 
-      log.error(`Matter-Befehl fehlgeschlagen: ${message}`);
+      log.error(`Matter command failed: ${message}`);
       throw new matter.status.Failure(message);
     }
   };
@@ -532,14 +532,14 @@ export async function registerMovaMatterVacuum(
       rvcRunMode: {
         supportedModes: [
           {
-            label: 'Leerlauf',
+            label: 'Idle',
             mode: 0,
             modeTags: [
               { value: 16384 },
             ],
           },
           {
-            label: 'Reinigung',
+            label: 'Cleaning',
             mode: 1,
             modeTags: [
               { value: 16385 },
@@ -554,21 +554,21 @@ export async function registerMovaMatterVacuum(
       rvcCleanMode: {
         supportedModes: [
           {
-            label: 'Saugen',
+            label: 'Vacuum',
             mode: 0,
             modeTags: [
               { value: 16385 },
             ],
           },
           {
-            label: 'Wischen',
+            label: 'Mop',
             mode: 1,
             modeTags: [
               { value: 16386 },
             ],
           },
           {
-            label: 'Saugen und Wischen',
+            label: 'Vacuum and mop',
             mode: 2,
             modeTags: [
               { value: 16385 },
@@ -576,7 +576,7 @@ export async function registerMovaMatterVacuum(
             ],
           },
           {
-            label: 'Wischen nach dem Saugen',
+            label: 'Mop after vacuuming',
             mode: 3,
             modeTags: [
               { value: 16384 },
@@ -585,7 +585,7 @@ export async function registerMovaMatterVacuum(
             ],
           },
           {
-            label: 'Raumreinigung anpassen',
+            label: 'Customize room cleaning',
             mode: 4,
             modeTags: [
               { value: 0 },
@@ -676,8 +676,8 @@ export async function registerMovaMatterVacuum(
               .map(roomId => roomById.get(roomId)?.name)
               .filter((name): name is string => Boolean(name));
             const commandDescription = selectedRoomNames.length > 0
-              ? `Raumreinigung starten: ${selectedRoomNames.join(', ')}`
-              : 'Reinigung starten';
+              ? `Start room cleaning: ${selectedRoomNames.join(', ')}`
+              : 'Start cleaning';
 
             await execute(
               commandDescription,
@@ -692,8 +692,8 @@ export async function registerMovaMatterVacuum(
                   && selectedRoomIds.length > 0
                 ) {
                   log.info(
-                    'Automatische MOVA-Raumeinstellungen werden für '
-                    + `${selectedRoomNames.join(', ')} verwendet.`,
+                    'Using automatic MOVA room settings for '
+                    + `${selectedRoomNames.join(', ')}.`,
                   );
                 }
 
@@ -713,7 +713,7 @@ export async function registerMovaMatterVacuum(
 
           if (newMode === 0) {
             await execute(
-              'Zur Station zurückkehren',
+              'Return to dock',
               () => cloud.returnToDock(device.did),
             );
             await updateMatterState(0, 64);
@@ -721,28 +721,28 @@ export async function registerMovaMatterVacuum(
           }
 
           throw new matter.status.ConstraintError(
-            `Nicht unterstützter Laufmodus: ${newMode}`,
+            `Unsupported run mode: ${newMode}`,
           );
         },
       },
       rvcOperationalState: {
         pause: async () => {
           await execute(
-            'Reinigung pausieren',
+            'Pause cleaning',
             () => cloud.pauseCleaning(device.did),
           );
           await updateMatterState(1, 2);
         },
         resume: async () => {
           await execute(
-            'Reinigung fortsetzen',
+            'Resume cleaning',
             () => cloud.startCleaning(device.did),
           );
           await updateMatterState(1, 1);
         },
         goHome: async () => {
           await execute(
-            'Zur Station zurückkehren',
+            'Return to dock',
             () => cloud.returnToDock(device.did),
           );
           await updateMatterState(0, 64);
@@ -752,7 +752,7 @@ export async function registerMovaMatterVacuum(
         changeToMode: async ({ newMode }) => {
           if (![0, 1, 2, 3, 4].includes(newMode)) {
             throw new matter.status.ConstraintError(
-              `Nicht unterstützter Reinigungsmodus: ${newMode}`,
+              `Unsupported cleaning mode: ${newMode}`,
             );
           }
 
@@ -760,7 +760,7 @@ export async function registerMovaMatterVacuum(
             getCleaningModeLabel(newMode);
 
           await execute(
-            `Reinigungsmodus auf ${modeLabel} setzen`,
+            `Set cleaning mode to ${modeLabel}`,
             () => configureCleaningMode(newMode),
           );
 
@@ -785,7 +785,7 @@ export async function registerMovaMatterVacuum(
 
               if (invalidRoomIds.length > 0) {
                 throw new matter.status.ConstraintError(
-                  `Unbekannte MOVA-Raum-ID: ${invalidRoomIds.join(', ')}`,
+                  `Unknown MOVA room ID: ${invalidRoomIds.join(', ')}`,
                 );
               }
 
@@ -797,8 +797,8 @@ export async function registerMovaMatterVacuum(
 
               log.info(
                 selectedNames.length > 0
-                  ? `Raumauswahl übernommen: ${selectedNames.join(', ')}.`
-                  : 'Raumauswahl aufgehoben: vollständige Reinigung.',
+                  ? `Room selection applied: ${selectedNames.join(', ')}.`
+                  : 'Room selection cleared: full cleaning.',
               );
 
               setImmediate(() => {
@@ -812,7 +812,7 @@ export async function registerMovaMatterVacuum(
                     : String(error);
 
                   log.warn(
-                    `Raumauswahl konnte nicht im Matter-Cache gespeichert werden: ${message}`,
+                    `Could not save room selection in the Matter cache: ${message}`,
                   );
                 });
               });
@@ -830,7 +830,7 @@ export async function registerMovaMatterVacuum(
   );
 
   log.info(
-    `Nativer Matter-Saugroboter veröffentlicht: ${displayName}.`,
+    `Native Matter vacuum published: ${displayName}.`,
   );
 
   await updateLiveStatus();

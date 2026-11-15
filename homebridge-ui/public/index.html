@@ -58,21 +58,21 @@
 </style>
 
 <div class="mova-section">
-  <h4>MOVA-Verbindung</h4>
+  <h4>MOVA connection</h4>
   <div class="mb-3">
-    <label class="form-label" for="mova-name">Plugin-Name</label>
+    <label class="form-label" for="mova-name">Plugin name</label>
     <input class="form-control" id="mova-name" type="text">
   </div>
   <div class="mb-3">
-    <label class="form-label" for="mova-username">MOVA-E-Mail-Adresse</label>
+    <label class="form-label" for="mova-username">MOVA email address</label>
     <input class="form-control" id="mova-username" type="email" autocomplete="username">
   </div>
   <div class="mb-3">
-    <label class="form-label" for="mova-password">MOVA-Passwort</label>
+    <label class="form-label" for="mova-password">MOVA password</label>
     <input class="form-control" id="mova-password" type="password" autocomplete="current-password">
   </div>
   <button class="btn btn-primary" id="discover-rooms" type="button">
-    Räume aus der MOVA-App laden
+    Load rooms from the MOVA app
   </button>
   <div class="mova-muted mt-2" id="room-status"></div>
 </div>
@@ -82,16 +82,16 @@
 <div class="mova-section">
   <div class="mova-card-header mb-2">
     <div>
-      <h4 class="mb-1">Reinigungspresets <span class="badge text-bg-warning">Alpha</span></h4>
+      <h4 class="mb-1">Cleaning presets <span class="badge text-bg-warning">Alpha</span></h4>
       <div class="mova-muted">
-        Jedes Preset erscheint als eigener Taster in Apple Home. Die Räume werden von oben nach unten gereinigt.
+        Each preset appears as a separate button in Apple Home. Rooms are cleaned from top to bottom.
       </div>
     </div>
-    <button class="btn btn-success" id="add-preset" type="button">Preset hinzufügen</button>
+    <button class="btn btn-success" id="add-preset" type="button">Add preset</button>
   </div>
 
   <div class="alert alert-warning">
-    Die Preset-Taster werden über HAP veröffentlicht. Aktiviere HAP für die MOVA-Child-Bridge und kopple ihren HomeKit-Code zusätzlich zum Matter-Saugroboter.
+    Preset buttons are published through HAP. Enable HAP for the MOVA child bridge and pair its HomeKit code in addition to the Matter vacuum.
   </div>
 
   <div id="preset-list"></div>
@@ -149,28 +149,28 @@
             <strong>${escapeHtml(room.roomName)}</strong>
           </div>
           <div class="mova-actions">
-            <button class="btn btn-sm btn-outline-secondary move-room-up" type="button" ${roomIndex === 0 ? 'disabled' : ''} title="Nach oben">↑</button>
-            <button class="btn btn-sm btn-outline-secondary move-room-down" type="button" ${roomIndex === preset.rooms.length - 1 ? 'disabled' : ''} title="Nach unten">↓</button>
-            <button class="btn btn-sm btn-outline-danger remove-room" type="button">Entfernen</button>
+            <button class="btn btn-sm btn-outline-secondary move-room-up" type="button" ${roomIndex === 0 ? 'disabled' : ''} title="Move up">↑</button>
+            <button class="btn btn-sm btn-outline-secondary move-room-down" type="button" ${roomIndex === preset.rooms.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+            <button class="btn btn-sm btn-outline-danger remove-room" type="button">Remove</button>
           </div>
         </div>
         <div class="mova-room-grid">
           <label>
-            <span class="form-label">Durchgänge</span>
+            <span class="form-label">Cleaning passes</span>
             <select class="form-select room-setting" data-setting="cleaningTimes">
               ${[1, 2, 3].map(value => `<option value="${value}" ${room.cleaningTimes === value ? 'selected' : ''}>${value}×</option>`).join('')}
             </select>
           </label>
           <label>
-            <span class="form-label">Saugkraft</span>
+            <span class="form-label">Suction power</span>
             <select class="form-select room-setting" data-setting="suctionLevel">
-              ${['Leise', 'Standard', 'Stark', 'Turbo'].map((label, value) => `<option value="${value}" ${room.suctionLevel === value ? 'selected' : ''}>${label}</option>`).join('')}
+              ${['Quiet', 'Standard', 'Strong', 'Turbo'].map((label, value) => `<option value="${value}" ${room.suctionLevel === value ? 'selected' : ''}>${label}</option>`).join('')}
             </select>
           </label>
           <label>
-            <span class="form-label">Wassermenge</span>
+            <span class="form-label">Water volume</span>
             <select class="form-select room-setting" data-setting="waterVolume">
-              ${['Niedrig', 'Mittel', 'Hoch'].map((label, value) => `<option value="${value}" ${room.waterVolume === value ? 'selected' : ''}>${label}</option>`).join('')}
+              ${['Low', 'Medium', 'High'].map((label, value) => `<option value="${value}" ${room.waterVolume === value ? 'selected' : ''}>${label}</option>`).join('')}
             </select>
           </label>
         </div>
@@ -185,7 +185,7 @@
         <div class="mova-card" data-preset-index="${presetIndex}">
           <div class="mova-card-header">
             <strong>Preset ${presetIndex + 1}</strong>
-            <button class="btn btn-sm btn-outline-danger remove-preset" type="button">Preset löschen</button>
+            <button class="btn btn-sm btn-outline-danger remove-preset" type="button">Delete preset</button>
           </div>
           <div class="row g-3 mt-1">
             <div class="col-md-6">
@@ -193,18 +193,18 @@
               <input class="form-control preset-name" type="text" value="${escapeHtml(preset.name)}">
             </div>
             <div class="col-md-6">
-              <label class="form-label">Reinigungsart</label>
+              <label class="form-label">Cleaning mode</label>
               <select class="form-select preset-mode">
-                <option value="automatic" ${preset.mode === 'automatic' ? 'selected' : ''}>Individuelle MOVA-Raumeinstellungen</option>
-                <option value="0" ${preset.mode === 0 ? 'selected' : ''}>Saugen</option>
-                <option value="1" ${preset.mode === 1 ? 'selected' : ''}>Wischen</option>
-                <option value="2" ${preset.mode === 2 ? 'selected' : ''}>Saugen und Wischen</option>
-                <option value="3" ${preset.mode === 3 ? 'selected' : ''}>Wischen nach dem Saugen</option>
+                <option value="automatic" ${preset.mode === 'automatic' ? 'selected' : ''}>Individual MOVA room settings</option>
+                <option value="0" ${preset.mode === 0 ? 'selected' : ''}>Vacuum</option>
+                <option value="1" ${preset.mode === 1 ? 'selected' : ''}>Mop</option>
+                <option value="2" ${preset.mode === 2 ? 'selected' : ''}>Vacuum and mop</option>
+                <option value="3" ${preset.mode === 3 ? 'selected' : ''}>Mop after vacuuming</option>
               </select>
             </div>
           </div>
           <div class="mova-muted mt-2">
-            „Individuell“ übernimmt die in der MOVA-App gespeicherte Reinigungsart jedes Raums. Die hier gewählten Stufen und die Reihenfolge werden direkt gesendet.
+            Individual settings use each room’s cleaning mode saved in the MOVA app. The levels and order selected here are sent directly.
           </div>
           <div class="preset-rooms">
             ${preset.rooms.map((room, roomIndex) => renderRoom(preset, presetIndex, room, roomIndex)).join('')}
@@ -213,9 +213,9 @@
             <select class="form-select room-to-add" ${unusedRooms.length === 0 ? 'disabled' : ''}>
               ${unusedRooms.length > 0
                 ? unusedRooms.map(room => `<option value="${room.id}">${escapeHtml(room.name)}</option>`).join('')
-                : '<option>Alle Räume hinzugefügt</option>'}
+                : '<option>All rooms added</option>'}
             </select>
-            <button class="btn btn-outline-primary add-room" type="button" ${unusedRooms.length === 0 ? 'disabled' : ''}>Raum hinzufügen</button>
+            <button class="btn btn-outline-primary add-room" type="button" ${unusedRooms.length === 0 ? 'disabled' : ''}>Add room</button>
           </div>
         </div>
       `;
@@ -224,7 +224,7 @@
     const renderPresets = () => {
       elements.presetList.innerHTML = state.presets.length > 0
         ? state.presets.map(renderPreset).join('')
-        : '<div class="mova-empty mova-muted">Noch keine Presets angelegt.</div>';
+        : '<div class="mova-empty mova-muted">No presets created yet.</div>';
     };
 
     const findPresetIndex = target => Number(
@@ -241,7 +241,7 @@
 
     elements.discover.addEventListener('click', async () => {
       elements.discover.disabled = true;
-      elements.roomStatus.textContent = 'MOVA-Räume werden geladen …';
+      elements.roomStatus.textContent = 'Loading MOVA rooms …';
 
       try {
         const result = await homebridge.request('/discover-rooms', {
@@ -252,11 +252,11 @@
         state.roomCatalog = Array.isArray(result.rooms)
           ? result.rooms
           : [];
-        elements.roomStatus.textContent = `${state.roomCatalog.length} Räume von ${result.device.name} geladen: ${state.roomCatalog.map(room => room.name).join(', ')}.`;
+        elements.roomStatus.textContent = `${state.roomCatalog.length} rooms loaded from ${result.device.name}: ${state.roomCatalog.map(room => room.name).join(', ')}.`;
         await updateConfig();
         renderPresets();
         homebridge.toast.success(
-          `${state.roomCatalog.length} MOVA-Räume wurden geladen.`,
+          `${state.roomCatalog.length} MOVA rooms loaded.`,
           'MOVA',
         );
       } catch (error) {
@@ -273,7 +273,7 @@
     elements.addPreset.addEventListener('click', async () => {
       if (state.roomCatalog.length === 0) {
         homebridge.toast.error(
-          'Bitte zuerst die Räume aus der MOVA-App laden.',
+          'Bitte zuerst die Load rooms from the MOVA app.',
           'MOVA',
         );
         return;
@@ -382,8 +382,8 @@
       elements.username.value = state.config.username || '';
       elements.password.value = state.config.password || '';
       elements.roomStatus.textContent = state.roomCatalog.length > 0
-        ? `${state.roomCatalog.length} gespeicherte Räume verfügbar.`
-        : 'Noch keine Räume geladen.';
+        ? `${state.roomCatalog.length} saved rooms available.`
+        : 'No rooms loaded yet.';
 
       renderPresets();
       await updateConfig();
