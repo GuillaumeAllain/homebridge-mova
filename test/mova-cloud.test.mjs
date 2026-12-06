@@ -107,3 +107,29 @@ test('bestätigt den von MOVA gemeldeten Automatikmodus', async () => {
 
   assert.equal(statusRequests, 1);
 });
+
+test('reads the CleanGenius level from MOVA auto-switch settings', async () => {
+  const { decodeCleanGenius } = await import('../dist/mova-cloud.js');
+
+  assert.equal(
+    decodeCleanGenius('[{"k":"LessColl","v":1},{"k":"SmartHost","v":2}]'),
+    2,
+  );
+  assert.equal(decodeCleanGenius('{"k":"SmartHost","v":0}'), 0);
+  assert.equal(decodeCleanGenius({ SmartHost: 1 }), 1);
+  assert.equal(decodeCleanGenius('[{"k":"LessColl","v":1}]'), undefined);
+  assert.equal(decodeCleanGenius('not json'), undefined);
+});
+
+test('writes CleanGenius as a single auto-switch pair', async () => {
+  const cloud = new MovaCloud('test@example.com', 'secret');
+  let write;
+
+  cloud.setDeviceProperty = async (...args) => {
+    write = args;
+  };
+
+  await cloud.setCleanGenius('123', 0);
+
+  assert.deepEqual(write.slice(0, 4), ['123', 4, 50, '{"k":"SmartHost","v":0}']);
+});

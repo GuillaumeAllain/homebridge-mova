@@ -1,3 +1,6 @@
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
 import type {
   API,
   Logging,
@@ -15,6 +18,9 @@ const MATTER_PLATFORM_NAME = 'MovaVacuum';
 const STATUS_UPDATE_INTERVAL_MS = 10_000;
 const MODE_WRITE_PROTECTION_MS = 15_000;
 const COMMAND_STATUS_DELAY_MS = 2_500;
+// Mid-task dock visits (mop washing, emptying) report no task for ~20 s, so
+// only treat the task as finished after a longer idle period.
+const CLEAN_GENIUS_RESTORE_IDLE_MS = 5 * 60_000;
 
 function getOperationalState(device: MovaDevice): number {
   switch (device.latestStatus) {
@@ -359,6 +365,125 @@ export async function registerMovaMatterVacuum(
     }
   };
 
+  // CleanGenius overrides the cleaning mode on newer MOVA models, so it is
+  // switched off for runs that use an explicit mode and restored afterwards.
+  const cleanGeniusStatePath = path.join(
+    api.user.storagePath(),
+    `${PLUGIN_NAME}-cleangenius-${String(device.did)}.json`,
+  );
+  let cleanGeniusToRestore: number | undefined;
+  let cleanGeniusIdleSince: number | undefined;
+  let cleanGeniusRestoreErrorWasLogged = false;
+
+  try {
+    const saved = JSON.parse(
+      await readFile(cleanGeniusStatePath, 'utf8'),
+    ) as { level?: unknown };
+
+    if (Number.isInteger(saved.level) && Number(saved.level) > 0) {
+      cleanGeniusToRestore = Number(saved.level);
+    }
+  } catch {
+    // No pending CleanGenius restore.
+  }
+
+  const saveCleanGeniusState = async (): Promise<void> => {
+    try {
+      if (cleanGeniusToRestore === undefined) {
+        await rm(cleanGeniusStatePath, { force: true });
+      } else {
+        await writeFile(
+          cleanGeniusStatePath,
+          JSON.stringify({ level: cleanGeniusToRestore }),
+        );
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : String(error);
+
+      log.warn(`Could not save the CleanGenius state: ${message}`);
+    }
+  };
+
+  const suspendCleanGenius = async (): Promise<void> => {
+    let level: number | undefined;
+
+    try {
+      level = await cloud.getCleanGenius(device.did);
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : String(error);
+
+      log.warn(
+        `Could not read CleanGenius; the robot may ignore the selected `
+        + `cleaning mode: ${message}`,
+      );
+      return;
+    }
+
+    cleanGeniusIdleSince = undefined;
+
+    if (!level) {
+      return;
+    }
+
+    await cloud.setCleanGenius(device.did, 0);
+
+    if (cleanGeniusToRestore === undefined) {
+      cleanGeniusToRestore = level;
+      await saveCleanGeniusState();
+    }
+
+    log.info(
+      'CleanGenius turned off so the selected cleaning mode is used. '
+      + 'It will be turned back on when the task has finished.',
+    );
+  };
+
+  const restoreCleanGeniusWhenIdle = async (
+    liveStatus: MovaVacuumStatus,
+  ): Promise<void> => {
+    if (cleanGeniusToRestore === undefined) {
+      return;
+    }
+
+    if (liveStatus.taskStatus !== 0) {
+      cleanGeniusIdleSince = undefined;
+      return;
+    }
+
+    cleanGeniusIdleSince ??= Date.now();
+
+    if (
+      Date.now() - cleanGeniusIdleSince
+      < CLEAN_GENIUS_RESTORE_IDLE_MS
+    ) {
+      return;
+    }
+
+    try {
+      await cloud.setCleanGenius(device.did, cleanGeniusToRestore);
+    } catch (error: unknown) {
+      if (!cleanGeniusRestoreErrorWasLogged) {
+        const message = error instanceof Error
+          ? error.message
+          : String(error);
+
+        log.warn(`Could not turn CleanGenius back on: ${message}`);
+        cleanGeniusRestoreErrorWasLogged = true;
+      }
+      return;
+    }
+
+    cleanGeniusToRestore = undefined;
+    cleanGeniusIdleSince = undefined;
+    cleanGeniusRestoreErrorWasLogged = false;
+    await saveCleanGeniusState();
+    log.info('CleanGenius turned back on after the task finished.');
+  };
+
   const updateLiveStatus = async (): Promise<void> => {
     if (statusUpdateRunning) {
       return;
@@ -435,6 +560,8 @@ export async function registerMovaMatterVacuum(
           );
         }
       }
+
+      await restoreCleanGeniusWhenIdle(liveStatus);
 
       const statusSignature = JSON.stringify(liveStatus);
 
@@ -682,6 +809,10 @@ export async function registerMovaMatterVacuum(
             await execute(
               commandDescription,
               async () => {
+                if (selectedCleaningMode !== 4) {
+                  await suspendCleanGenius();
+                }
+
                 await configureCleaningMode(
                   selectedCleaningMode,
                   true,

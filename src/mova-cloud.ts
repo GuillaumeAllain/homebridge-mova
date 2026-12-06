@@ -184,6 +184,45 @@ export function decodeMovaMapPayload(
   return undefined;
 }
 
+const CLEAN_GENIUS_KEY = 'SmartHost';
+
+/**
+ * Reads the CleanGenius level (0 = off, 1 = routine, 2 = deep) from the
+ * auto-switch settings property (siid 4, piid 50). MOVA reports it either as
+ * a JSON list of `{ k, v }` pairs, a single pair, or a plain object.
+ */
+export function decodeCleanGenius(value: unknown): number | undefined {
+  let settings: unknown = value;
+
+  if (typeof settings === 'string') {
+    try {
+      settings = JSON.parse(settings);
+    } catch {
+      return undefined;
+    }
+  }
+
+  const pairs = Array.isArray(settings) ? settings : [settings];
+
+  for (const pair of pairs) {
+    if (!pair || typeof pair !== 'object') {
+      continue;
+    }
+
+    const record = pair as Record<string, unknown>;
+    const raw = record.k === CLEAN_GENIUS_KEY
+      ? record.v
+      : record[CLEAN_GENIUS_KEY];
+
+    if (raw !== undefined) {
+      const level = Number(raw);
+      return Number.isInteger(level) ? level : undefined;
+    }
+  }
+
+  return undefined;
+}
+
 export class MovaCloud {
   private session: MovaSession = {};
   private sessionRefreshAt = 0;
@@ -841,6 +880,71 @@ export class MovaCloud {
         }${response.msg ? ` – ${response.msg}` : ''}`,
       );
     }
+  }
+
+  async getCleanGenius(
+    did: string | number,
+  ): Promise<number | undefined> {
+    const requestId = Math.floor(Math.random() * 9000) + 1000;
+
+    const response =
+      await this.postAuthenticated<MovaCommandResponse>(
+        this.getCommandEndpoint(),
+        {
+          did,
+          id: requestId,
+          data: {
+            did,
+            id: requestId,
+            method: 'get_properties',
+            params: [
+              {
+                did,
+                siid: 4,
+                piid: 50,
+                code: 0,
+                updateTime: 0,
+              },
+            ],
+            from: 'XXXXXX',
+          },
+        },
+      );
+
+    const property = response.data?.result?.find(
+      result => result.siid === 4 && result.piid === 50,
+    );
+
+    if (response.code !== 0) {
+      throw new Error(
+        `Could not read CleanGenius. Code: ${
+          response.code ?? 'unknown'
+        }${response.msg ? ` – ${response.msg}` : ''}`,
+      );
+    }
+
+    // Models without auto-switch settings return no value or an error code.
+    if (
+      !property
+      || (property.code !== undefined && property.code !== 0)
+    ) {
+      return undefined;
+    }
+
+    return decodeCleanGenius(property.value);
+  }
+
+  async setCleanGenius(
+    did: string | number,
+    level: number,
+  ): Promise<void> {
+    await this.setDeviceProperty(
+      did,
+      4,
+      50,
+      JSON.stringify({ k: CLEAN_GENIUS_KEY, v: level }),
+      'Could not change CleanGenius',
+    );
   }
 
   async startCleaning(did: string | number): Promise<void> {

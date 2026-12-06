@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix Apple Home cleaning modes being ignored when CleanGenius is enabled
+  (e.g. "Vacuum" running as mop-after-vacuum): CleanGenius is turned off for
+  runs started with an explicit mode and turned back on once the robot has
+  been idle for five minutes
+
 - Add North American cloud and account-country settings for Canadian and US accounts
 - Show room-discovery error messages instead of `[object Object]`
 
