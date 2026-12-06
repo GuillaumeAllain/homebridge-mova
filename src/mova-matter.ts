@@ -16,7 +16,6 @@ import type {
 const PLUGIN_NAME = 'homebridge-mova';
 const MATTER_PLATFORM_NAME = 'MovaVacuum';
 const STATUS_UPDATE_INTERVAL_MS = 10_000;
-const MODE_WRITE_PROTECTION_MS = 15_000;
 const COMMAND_STATUS_DELAY_MS = 2_500;
 // Mid-task dock visits (mop washing, emptying) report no task for ~20 s, so
 // only treat the task as finished after a longer idle period.
@@ -304,7 +303,6 @@ export async function registerMovaMatterVacuum(
 
   let selectedCleaningMode = 2;
   let selectedRoomIds: number[] = [];
-  let modeWriteProtectedUntil = 0;
   let statusUpdateRunning = false;
   let lastStatusSignature = '';
   let statusErrorWasLogged = false;
@@ -386,6 +384,40 @@ export async function registerMovaMatterVacuum(
   } catch {
     // No pending CleanGenius restore.
   }
+
+  // The robot's reported mode is not the user's choice (CleanGenius rewrites
+  // it during and after tasks), so remember the mode chosen in Apple Home.
+  const cleaningModeStatePath = path.join(
+    api.user.storagePath(),
+    `${PLUGIN_NAME}-cleaning-mode-${String(device.did)}.json`,
+  );
+
+  try {
+    const saved = JSON.parse(
+      await readFile(cleaningModeStatePath, 'utf8'),
+    ) as { mode?: unknown };
+
+    if ([0, 1, 2, 3, 4].includes(Number(saved.mode))) {
+      selectedCleaningMode = Number(saved.mode);
+    }
+  } catch {
+    // No saved cleaning mode yet.
+  }
+
+  const saveCleaningMode = async (): Promise<void> => {
+    try {
+      await writeFile(
+        cleaningModeStatePath,
+        JSON.stringify({ mode: selectedCleaningMode }),
+      );
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : String(error);
+
+      log.warn(`Could not save the cleaning mode: ${message}`);
+    }
+  };
 
   const saveCleanGeniusState = async (): Promise<void> => {
     try {
@@ -541,26 +573,6 @@ export async function registerMovaMatterVacuum(
           liveStatus.customizedCleaning,
         );
 
-      if (reportedCleaningMode !== undefined) {
-        const modeMatchesSelection =
-          reportedCleaningMode === selectedCleaningMode;
-        const writeProtectionExpired =
-          Date.now() >= modeWriteProtectedUntil;
-
-        if (
-          modeMatchesSelection
-          || writeProtectionExpired
-        ) {
-          selectedCleaningMode = reportedCleaningMode;
-
-          await matter.updateAccessoryState(
-            uuid,
-            'rvcCleanMode',
-            { currentMode: reportedCleaningMode },
-          );
-        }
-      }
-
       await restoreCleanGeniusWhenIdle(liveStatus);
 
       const statusSignature = JSON.stringify(liveStatus);
@@ -587,8 +599,10 @@ export async function registerMovaMatterVacuum(
               : liveStatus.customizedCleaning === 0
                 ? 'inactive'
                 : 'unknown'
-          }, Mode=${
+          }, Reported mode=${
             getCleaningModeLabel(reportedCleaningMode)
+          }, Apple Home mode=${
+            getCleaningModeLabel(selectedCleaningMode)
           }.`,
         );
       }
@@ -896,8 +910,7 @@ export async function registerMovaMatterVacuum(
           );
 
           selectedCleaningMode = newMode;
-          modeWriteProtectedUntil =
-            Date.now() + MODE_WRITE_PROTECTION_MS;
+          await saveCleaningMode();
 
           await matter.updateAccessoryState(
             uuid,
@@ -962,6 +975,12 @@ export async function registerMovaMatterVacuum(
 
   log.info(
     `Native Matter vacuum published: ${displayName}.`,
+  );
+
+  await matter.updateAccessoryState(
+    uuid,
+    'rvcCleanMode',
+    { currentMode: selectedCleaningMode },
   );
 
   await updateLiveStatus();

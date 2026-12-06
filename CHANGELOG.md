@@ -6,6 +6,9 @@
   (e.g. "Vacuum" running as mop-after-vacuum): CleanGenius is turned off for
   runs started with an explicit mode and turned back on once the robot has
   been idle for five minutes
+- Remember the cleaning mode chosen in Apple Home instead of copying the
+  mode reported by the robot, which CleanGenius rewrites during and after
+  tasks and caused starts without a mode change to use the wrong mode
 
 - Add North American cloud and account-country settings for Canadian and US accounts
 - Show room-discovery error messages instead of `[object Object]`
